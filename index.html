@@ -1,0 +1,1631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>For You, Always 💕</title>
+
+  <!--
+    ╔══════════════════════════════════════════════════════════════╗
+    ║  A GIFT WEBSITE — made with love                            ║
+    ║  ─────────────────────────────────────────────────────────  ║
+    ║  HOW TO CUSTOMIZE:                                          ║
+    ║  1. Search for "★ CUSTOMIZE" to find every editable spot   ║
+    ║  2. Replace photo filenames with your own image files       ║
+    ║  3. Open CONFIG near the bottom of <script> to personalize ║
+    ╚══════════════════════════════════════════════════════════════╝
+  -->
+
+  <!-- Google Fonts: Dancing Script (romantic), Playfair Display (elegant), Poppins (modern) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Playfair+Display:ital,wght@0,400;0,600;1,400;1,600&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ═══════════════════════════════════════════════════════════
+       CSS CUSTOM PROPERTIES — change colors here in one place
+    ═══════════════════════════════════════════════════════════ */
+    :root {
+      --pink-lightest : #fff0f5;
+      --pink-light    : #ffe0eb;
+      --pink-mid      : #ffc2d4;
+      --pink-pop      : #ff85a1;
+      --rose          : #e8739a;
+      --rose-dark     : #c94f78;
+      --plum          : #3d1a35;
+      --plum-mid      : #6b2d5e;
+      --plum-light    : #9c5a8b;
+      --glass-bg      : rgba(255, 255, 255, 0.30);
+      --glass-border  : rgba(255, 255, 255, 0.58);
+      --glow-soft     : 0 16px 48px rgba(200, 80, 130, 0.22);
+      --glow-card     : 0 28px 80px rgba(200, 80, 130, 0.30);
+      --radius        : 24px;
+      --radius-sm     : 14px;
+      --screen-ease   : 0.68s cubic-bezier(0.77, 0, 0.175, 1);
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       RESET
+    ═══════════════════════════════════════════════════════════ */
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Poppins', sans-serif;
+      color: var(--plum);
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       LIVE ANIMATED BACKGROUND GRADIENT
+    ═══════════════════════════════════════════════════════════ */
+    body {
+      background: linear-gradient(
+        140deg,
+        #ffe4ee 0%,
+        #ffc5d8 22%,
+        #ffb0c8 50%,
+        #ff91ae 75%,
+        #f572a0 100%
+      );
+      background-size: 350% 350%;
+      animation: bgBreath 12s ease infinite;
+    }
+
+    @keyframes bgBreath {
+      0%   { background-position: 0%   50%; }
+      33%  { background-position: 100% 20%; }
+      66%  { background-position: 50%  100%; }
+      100% { background-position: 0%   50%; }
+    }
+
+    /* Canvas sits behind everything — hosts floating hearts & stars */
+    #bg-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       GLASS CARD UTILITY CLASS
+    ═══════════════════════════════════════════════════════════ */
+    .glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--glass-border);
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       LOADING SCREEN
+    ═══════════════════════════════════════════════════════════ */
+    #loading {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      background: linear-gradient(135deg, #ffe0eb, #ffc2d4);
+      transition: opacity 0.75s ease;
+    }
+
+    #loading.out {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .load-heart {
+      font-size: 3.5rem;
+      animation: hb 0.72s ease-in-out infinite alternate;
+    }
+
+    .load-text {
+      font-family: 'Dancing Script', cursive;
+      font-size: 1.65rem;
+      color: var(--rose-dark);
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       SCREEN SYSTEM
+       Three full-screen panels that slide left / right.
+    ═══════════════════════════════════════════════════════════ */
+    #app {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .screen {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 1;
+      transition: transform var(--screen-ease), opacity 0.65s ease;
+      will-change: transform, opacity;
+    }
+
+    /* State classes — toggled by JS */
+    .screen.active { transform: translateX(0);     opacity: 1; pointer-events: auto; }
+    .screen.left   { transform: translateX(-108%); opacity: 0; pointer-events: none; }
+    .screen.right  { transform: translateX(108%);  opacity: 0; pointer-events: none; }
+
+    /* ═══════════════════════════════════════════════════════════
+       ██ SCREEN 1 — WELCOME ██
+    ═══════════════════════════════════════════════════════════ */
+    #s-welcome { cursor: pointer; }
+
+    /* Glass welcome card */
+    .welcome-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 22px;
+      padding: 44px 34px;
+      max-width: 390px;
+      width: 92%;
+      border-radius: var(--radius);
+      box-shadow: var(--glow-card);
+      animation: popIn 1.1s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.88) translateY(36px); }
+      to   { opacity: 1; transform: scale(1)    translateY(0); }
+    }
+
+    /* ── Glowing conic-gradient ring around the photo ── */
+    .photo-ring {
+      position: relative;
+      width: 182px;
+      height: 182px;
+      border-radius: 50%;
+      /* Conic gradient spins for a shimmer effect */
+      background: conic-gradient(from 0deg, #ff85a1, #ffd6e0, #e8739a, #ffb3c6, #ffa0bd, #ff85a1);
+      padding: 4px;
+      box-shadow:
+        0 0 38px rgba(232, 115, 154, 0.55),
+        0 0 80px rgba(232, 115, 154, 0.20);
+      animation: ringGlow 3s ease-in-out infinite alternate;
+    }
+
+    @keyframes ringGlow {
+      from { box-shadow: 0 0 28px rgba(232,115,154,0.45), 0 0 60px rgba(232,115,154,0.18); filter: hue-rotate(0deg); }
+      to   { box-shadow: 0 0 55px rgba(232,115,154,0.75), 0 0 110px rgba(232,115,154,0.30); filter: hue-rotate(25deg); }
+    }
+
+    /* ★ REPLACE "intro-photo.jpg" with your own photo file ★ */
+    .photo-ring img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Heartbeat badge on photo */
+    .photo-badge {
+      position: absolute;
+      bottom: 5px;
+      right: 5px;
+      font-size: 26px;
+      animation: hb 1.1s ease-in-out infinite alternate;
+      filter: drop-shadow(0 2px 6px rgba(201,79,120,0.4));
+    }
+
+    @keyframes hb {
+      from { transform: scale(1); }
+      to   { transform: scale(1.24); }
+    }
+
+    /* ── Greeting text ── */
+    .greet-main {
+      font-family: 'Dancing Script', cursive;
+      /* ★ CUSTOMIZE font size if name is long ★ */
+      font-size: clamp(2.2rem, 7vw, 3.6rem);
+      color: var(--rose-dark);
+      text-align: center;
+      line-height: 1.05;
+      animation: glow 2.8s ease infinite alternate;
+    }
+
+    @keyframes glow {
+      from { text-shadow: 0 0 10px rgba(201,79,120,0.25); }
+      to   { text-shadow: 0 0 30px rgba(201,79,120,0.70), 0 0 65px rgba(201,79,120,0.25); }
+    }
+
+    .greet-sub1 {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: clamp(1.1rem, 3.5vw, 1.7rem);
+      text-align: center;
+      color: var(--plum);
+      margin-top: 3px;
+    }
+
+    .greet-sub2 {
+      font-size: clamp(0.78rem, 2.3vw, 0.92rem);
+      font-weight: 300;
+      color: var(--plum-light);
+      text-align: center;
+      letter-spacing: 0.4px;
+      margin-top: 2px;
+    }
+
+    /* ── Live love counter pill ── */
+    .counter-pill {
+      background: rgba(232, 115, 154, 0.13);
+      border: 1px solid rgba(232, 115, 154, 0.32);
+      border-radius: 50px;
+      padding: 10px 24px;
+      text-align: center;
+      width: 100%;
+    }
+
+    .counter-label {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 1.8px;
+      color: var(--plum-light);
+    }
+
+    .counter-value {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.02rem;
+      color: var(--rose-dark);
+      font-weight: 600;
+      margin-top: 3px;
+    }
+
+    /* ── Tap / swipe indicator ── */
+    .tap-hint {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      pointer-events: none;
+      opacity: 0;
+      animation: fadeUp 0.7s 2s ease forwards;
+    }
+
+    @keyframes fadeUp {
+      to { opacity: 1; }
+    }
+
+    .tap-hint-text {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 2.5px;
+      color: var(--plum-light);
+    }
+
+    .tap-hint-icon {
+      font-size: 1.7rem;
+      animation: bounce 1.0s ease-in-out infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(11px); }
+    }
+
+    /* Tap ripple effect */
+    .ripple {
+      position: fixed;
+      border-radius: 50%;
+      background: rgba(232, 115, 154, 0.30);
+      pointer-events: none;
+      z-index: 50;
+      animation: rippleOut 0.65s ease-out forwards;
+    }
+
+    @keyframes rippleOut {
+      from { transform: scale(0); opacity: 1; }
+      to   { transform: scale(7); opacity: 0; }
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       ██ SCREEN 2 — DASHBOARD ██
+    ═══════════════════════════════════════════════════════════ */
+    #s-dashboard {
+      justify-content: flex-start;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      padding: 50px 20px 88px;
+      gap: 22px;
+      scrollbar-width: none;
+    }
+
+    #s-dashboard::-webkit-scrollbar { display: none; }
+
+    /* ── Header ── */
+    .dash-header {
+      text-align: center;
+      animation: slideUp 0.65s ease both;
+    }
+
+    .dash-title {
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(2rem, 6.5vw, 2.9rem);
+      color: var(--rose-dark);
+      filter: drop-shadow(0 2px 10px rgba(201,79,120,0.28));
+    }
+
+    .dash-sub {
+      font-size: 0.83rem;
+      font-weight: 300;
+      color: var(--plum-light);
+      margin-top: 3px;
+      letter-spacing: 0.4px;
+    }
+
+    /* ── Rotating quote strip ── */
+    .quote-strip {
+      border-radius: var(--radius-sm);
+      padding: 16px 24px;
+      text-align: center;
+      max-width: 500px;
+      width: 100%;
+      box-shadow: var(--glow-soft);
+      animation: slideUp 0.65s 0.15s ease both;
+    }
+
+    .quote-text {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: clamp(0.83rem, 2.4vw, 0.98rem);
+      color: var(--plum);
+      line-height: 1.72;
+      transition: opacity 0.5s ease;
+    }
+
+    .quote-star {
+      display: block;
+      margin-top: 9px;
+      font-size: 1.1rem;
+    }
+
+    /* ── Memory cards grid ── */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+      width: 100%;
+      max-width: 900px;
+      padding: 0 2px;
+    }
+
+    /* Individual card */
+    .mem-card {
+      border-radius: var(--radius);
+      overflow: hidden;
+      cursor: pointer;
+      box-shadow: var(--glow-soft);
+      transition: transform 0.28s ease, box-shadow 0.28s ease;
+      position: relative;
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      animation: slideUp 0.65s ease both;
+    }
+
+    .mem-card:nth-child(1) { animation-delay: 0.15s; }
+    .mem-card:nth-child(2) { animation-delay: 0.28s; }
+    .mem-card:nth-child(3) { animation-delay: 0.41s; }
+
+    .mem-card:hover  { transform: translateY(-9px) scale(1.018); box-shadow: var(--glow-card); }
+    .mem-card:active { transform: scale(0.97); }
+
+    /* Thumbnail area */
+    .card-thumb {
+      width: 100%;
+      padding-top: 60%;      /* aspect ratio box */
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #ffd6e0, #ff85a1);
+    }
+
+    .card-thumb img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;   /* Adjust this value */
+  transform: scale(1.09);        /* Zoom out */
+  display: block;
+  transition: transform 0.42s ease;
+}
+
+    .mem-card:hover .card-thumb img { transform: scale(1.09); }
+
+    /* Shine sweep on hover */
+  .card-thumb::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(108deg, transparent 35%, rgba(255,255,255,0.28) 50%, transparent 65%);
+    transform: translateX(-100%);
+    transition: transform 0.5s ease;
+}   /* <-- Close the block here */
+
+.thumb3 {
+    object-position: center 50%;
+    transform: scale(0.85);
+}
+
+    .mem-card:hover .card-thumb::after { transform: translateX(150%); }
+
+    /* Photo count badge */
+    .photo-badge-sm {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(0, 0, 0, 0.38);
+      backdrop-filter: blur(5px);
+      color: #fff;
+      font-size: 0.68rem;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 20px;
+    }
+
+    /* Card text body */
+    .card-body {
+      padding: 16px 20px 20px;
+      position: relative;
+    }
+
+    .card-emoji { font-size: 1.65rem; display: block; margin-bottom: 6px; }
+
+    .card-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.12rem;
+      font-weight: 600;
+      color: var(--plum);
+    }
+
+    .card-desc {
+      font-size: 0.76rem;
+      font-weight: 300;
+      color: var(--plum-light);
+      margin-top: 3px;
+    }
+
+    /* Arrow circle CTA */
+    .card-arrow {
+      position: absolute;
+      bottom: 16px;
+      right: 16px;
+      width: 33px;
+      height: 33px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--pink-pop), var(--rose));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 0.95rem;
+      box-shadow: 0 4px 14px rgba(232, 115, 154, 0.45);
+      transition: transform 0.25s ease;
+    }
+
+    .mem-card:hover .card-arrow { transform: translateX(4px); }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(32px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       ██ SCREEN 3 — GALLERY ██
+    ═══════════════════════════════════════════════════════════ */
+    #s-gallery {
+      justify-content: flex-start;
+      overflow: hidden;
+    }
+
+    /* Top navigation bar */
+    .gal-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 22px 14px;
+      flex-shrink: 0;
+      z-index: 5;
+      background: rgba(255, 255, 255, 0.28);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.50);
+    }
+
+    .back-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.52);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      border-radius: 50px;
+      padding: 9px 18px;
+      cursor: pointer;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.86rem;
+      color: var(--plum);
+      font-weight: 500;
+      outline: none;
+      transition: all 0.25s ease;
+    }
+
+    .back-btn:hover, .back-btn:active {
+      background: rgba(255, 255, 255, 0.84);
+      transform: translateX(-3px);
+      box-shadow: var(--glow-soft);
+    }
+
+    .gal-bar-title {
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(1.15rem, 4vw, 1.65rem);
+      color: var(--rose-dark);
+      flex: 1;
+      text-align: center;
+    }
+
+    .gal-counter {
+      font-size: 0.76rem;
+      color: var(--plum-light);
+      font-weight: 500;
+      min-width: 48px;
+      text-align: right;
+    }
+
+    /* ─────────────────────────────────────────
+       HORIZONTAL SCROLL TRACK — images sit
+       side-by-side and you swipe left/right
+    ───────────────────────────────────────── */
+    .gal-track {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      gap: 18px;
+      padding: 18px 40px;
+    }
+
+    .gal-track::-webkit-scrollbar { display: none; }
+
+    /* Individual image in gallery */
+    .gal-item {
+      flex-shrink: 0;
+      scroll-snap-align: center;
+      position: relative;
+      cursor: zoom-in;
+    }
+
+    .gal-item img {
+      height: clamp(240px, 52vh, 460px);
+      width: auto;
+      max-width: 86vw;
+      min-width: 160px;
+      border-radius: 18px;
+      object-fit: cover;
+      display: block;
+      box-shadow: 0 16px 55px rgba(140, 50, 90, 0.28);
+      transition: transform 0.28s ease, box-shadow 0.28s ease;
+    }
+
+    .gal-item:hover img {
+      transform: scale(1.03) translateY(-5px);
+      box-shadow: 0 26px 72px rgba(140, 50, 90, 0.38);
+    }
+
+    /* Caption overlay on hover */
+    .gal-item-cap {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      white-space: nowrap;
+      background: rgba(0, 0, 0, 0.44);
+      backdrop-filter: blur(8px);
+      color: #fff;
+      font-size: 0.75rem;
+      padding: 5px 14px;
+      border-radius: 20px;
+      font-family: 'Poppins', sans-serif;
+      opacity: 0;
+      transition: opacity 0.28s ease;
+      pointer-events: none;
+    }
+
+    .gal-item:hover .gal-item-cap { opacity: 1; }
+
+    /* Scroll progress dots */
+    .gal-dots {
+      display: flex;
+      gap: 7px;
+      justify-content: center;
+      padding: 8px 0 6px;
+      flex-shrink: 0;
+    }
+
+    .dot {
+      height: 7px;
+      width: 7px;
+      border-radius: 4px;
+      background: rgba(232, 115, 154, 0.30);
+      transition: all 0.28s ease;
+      cursor: pointer;
+    }
+
+    .dot.on {
+      background: var(--rose);
+      width: 22px;
+    }
+
+    /* Swipe hint label */
+    .swipe-label {
+      font-size: 0.70rem;
+      letter-spacing: 1px;
+      color: var(--plum-light);
+      padding-bottom: 14px;
+      flex-shrink: 0;
+      opacity: 0;
+      animation: fadeUp 0.7s 1.1s ease forwards;
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       FULLSCREEN LIGHTBOX — tap gallery image to open
+    ═══════════════════════════════════════════════════════════ */
+    #lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(25, 7, 20, 0.88);
+      backdrop-filter: blur(14px);
+      z-index: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.32s ease;
+    }
+
+    #lightbox.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    #lb-img {
+      max-width: 90vw;
+      max-height: 76vh;
+      border-radius: 14px;
+      object-fit: contain;
+      box-shadow: 0 28px 100px rgba(0, 0, 0, 0.55);
+      transform: scale(0.86);
+      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    #lightbox.open #lb-img { transform: scale(1); }
+
+    #lb-cap {
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.88rem;
+      color: rgba(255, 255, 255, 0.82);
+      text-align: center;
+    }
+
+    #lb-close {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.30);
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: background 0.22s ease, transform 0.22s ease;
+      outline: none;
+    }
+
+    #lb-close:hover { background: rgba(255,255,255,0.28); transform: rotate(90deg) scale(1.1); }
+
+    /* ═══════════════════════════════════════════════════════════
+       FLOATING LOVE NOTE BUTTON (FAB)
+    ═══════════════════════════════════════════════════════════ */
+    #fab {
+      position: fixed;
+      bottom: 26px;
+      right: 26px;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--pink-pop), var(--rose));
+      display: none;   /* shown by JS after welcome screen */
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      cursor: pointer;
+      box-shadow: 0 8px 28px rgba(232, 115, 154, 0.55);
+      z-index: 300;
+      animation: fabPulse 2.2s ease infinite;
+      transition: transform 0.22s ease;
+      outline: none;
+    }
+
+    #fab:hover { transform: scale(1.12) rotate(-8deg); }
+
+    @keyframes fabPulse {
+      0%, 100% { box-shadow: 0 8px 28px rgba(232,115,154,0.55); }
+      50%       { box-shadow: 0 8px 48px rgba(232,115,154,0.88); }
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       LOVE NOTE MODAL
+    ═══════════════════════════════════════════════════════════ */
+    #love-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(61, 26, 53, 0.58);
+      backdrop-filter: blur(10px);
+      z-index: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.32s ease;
+    }
+
+    #love-modal.open { opacity: 1; pointer-events: auto; }
+
+    .note-card {
+      background: linear-gradient(145deg, rgba(255,255,255,0.94), rgba(255,218,235,0.90));
+      backdrop-filter: blur(30px);
+      border: 1px solid rgba(255, 255, 255, 0.82);
+      border-radius: 30px;
+      padding: 46px 38px;
+      max-width: 400px;
+      width: 92%;
+      text-align: center;
+      box-shadow: 0 30px 90px rgba(180, 58, 110, 0.40);
+      transform: scale(0.84) translateY(20px);
+      transition: transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    #love-modal.open .note-card { transform: scale(1) translateY(0); }
+
+    .note-icon { font-size: 3rem; display: block; margin-bottom: 14px; animation: hb 1.2s ease infinite alternate; }
+
+    .note-title {
+      font-family: 'Dancing Script', cursive;
+      font-size: 2.1rem;
+      color: var(--rose-dark);
+      margin-bottom: 16px;
+    }
+
+    .note-body {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 0.97rem;
+      color: var(--plum);
+      line-height: 1.88;
+      margin-bottom: 26px;
+      white-space: pre-line;   /* respects line-breaks in CONFIG */
+    }
+
+    .note-close-btn {
+      background: linear-gradient(135deg, var(--pink-pop), var(--rose));
+      color: #fff;
+      border: none;
+      border-radius: 50px;
+      padding: 12px 30px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(232, 115, 154, 0.42);
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+      outline: none;
+    }
+
+    .note-close-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 34px rgba(232, 115, 154, 0.58);
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       SPARKLE CURSOR TRAIL
+    ═══════════════════════════════════════════════════════════ */
+    .sp {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9990;
+      animation: spFly 0.72s ease-out forwards;
+      font-size: 1rem;
+      line-height: 1;
+    }
+
+    @keyframes spFly {
+      from { opacity: 1; transform: translate(0, 0) scale(1.1); }
+      to   { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.2); }
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       CONFETTI PIECES
+    ═══════════════════════════════════════════════════════════ */
+    .conf-bit {
+      position: fixed;
+      top: -16px;
+      border-radius: 3px;
+      pointer-events: none;
+      z-index: 9980;
+      animation: confDrop linear forwards;
+    }
+
+    @keyframes confDrop {
+      from { transform: translateY(0) rotate(0deg); opacity: 1; }
+      to   { transform: translateY(110vh) rotate(840deg); opacity: 0; }
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       RESPONSIVE BREAKPOINTS
+    ═══════════════════════════════════════════════════════════ */
+    @media (max-width: 560px) {
+      .cards-grid { grid-template-columns: 1fr; max-width: 360px; }
+      #s-dashboard { padding: 42px 16px 80px; }
+      .gal-track { padding: 14px 22px; gap: 14px; }
+      .welcome-card { padding: 30px 22px; }
+      .photo-ring { width: 152px; height: 152px; }
+    }
+
+    @media (min-width: 561px) and (max-width: 860px) {
+      .cards-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════
+     FLOATING HEART + STAR CANVAS (background)
+══════════════════════════════════════════ -->
+<canvas id="bg-canvas"></canvas>
+
+<!-- ══════════════════════════════════════════
+     LOADING SCREEN
+══════════════════════════════════════════ -->
+<div id="loading">
+  <div class="load-heart">💗</div>
+  <div class="load-text">Loading something special…</div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     APP  (all three screens live here)
+══════════════════════════════════════════ -->
+<div id="app">
+
+  <!-- ───────────────────────────────────────
+       SCREEN 1 · WELCOME
+  ─────────────────────────────────────── -->
+  <div id="s-welcome" class="screen active">
+
+    <div class="welcome-card glass">
+
+      <!-- Photo ring — ★ REPLACE "intro-photo.jpg" with your image ★ -->
+      <div class="photo-ring">
+        <img src="w.jpg" alt="Us together" id="intro-img" />
+        <span class="photo-badge">💖</span>
+      </div>
+
+      <!-- Greeting — ★ CUSTOMIZE the text below ★ -->
+      <div>
+        <div class="greet-main">Hi,<img src="h.png" width="110" height="40" /></div>
+        <div class="greet-sub1">This is just for you.</div>
+        <div class="greet-sub2">A little something I made with all my love 💕</div>
+      </div>
+
+      <!-- Live "days together" counter — set date in CONFIG below -->
+      <div class="counter-pill">
+        <div class="counter-label">We've been us for</div>
+        <div class="counter-value" id="counter-val">…</div>
+      </div>
+
+    </div>
+
+    <!-- Animated swipe indicator -->
+    <div class="tap-hint">
+      <div class="tap-hint-text">tap anywhere to continue</div>
+      <div class="tap-hint-icon">💝</div>
+    </div>
+
+  </div><!-- /#s-welcome -->
+
+  <!-- ───────────────────────────────────────
+       SCREEN 2 · DASHBOARD
+  ─────────────────────────────────────── -->
+  <div id="s-dashboard" class="screen right">
+
+    <!-- Page header — ★ CUSTOMIZE the title ★ -->
+    <div class="dash-header">
+      <div class="dash-title">Our Story 💖</div>
+      <div class="dash-sub">Tap a memory to relive it</div>
+    </div>
+
+    <!-- Rotating love quotes -->
+    <div class="quote-strip glass">
+      <div class="quote-text" id="quote-el">"Every love story is beautiful, but ours is my favorite."</div>
+      <span class="quote-star">✨</span>
+    </div>
+
+    <!-- 3 Memory Cards ─────────────────────────── -->
+    <div class="cards-grid">
+
+      <!-- CARD 1 — ★ REPLACE "thumb1.jpg" with your thumbnail ★ -->
+      <div class="mem-card" onclick="openGallery(0)" role="button" tabindex="0" aria-label="Open something meant for you">
+        <div class="card-thumb">
+          <img src="wr.jpg" alt="Meant for you" class="card-img" />
+          <div class="photo-badge-sm" id="badge0">5 photos</div>
+        </div>
+        <div class="card-body">
+          <span class="card-emoji">✍🏻</span>
+          <div class="card-title">Meant for you</div>
+          <div class="card-desc">Every word is filled with love</div>
+        </div>
+        <div class="card-arrow">→</div>
+      </div>
+
+      <!-- CARD 2 — ★ REPLACE "thumb2.jpg" with your thumbnail ★ -->
+      <div class="mem-card" onclick="openGallery(1)" role="button" tabindex="0" aria-label="Open Sweet Moments gallery">
+        <div class="card-thumb">
+          <img src="ww.png" alt="Wasekaa" class="card-img" />
+          <div class="photo-badge-sm" id="badge1">5 photos</div>
+        </div>
+        <div class="card-body">
+          <span class="card-emoji">🌸</span>
+          <div class="card-title">You</div>
+          <div class="card-desc">The Chondroshundori</div>
+        </div>
+        <div class="card-arrow">→</div>
+      </div>
+
+      <!-- CARD 3 — ★ REPLACE "thumb3.jpg" with your thumbnail ★ -->
+      <div class="mem-card" onclick="openGallery(2)" role="button" tabindex="0" aria-label="Open our gallery">
+        <div class="card-thumb">
+          <img src="us2.jpg" alt="You and me" class="card-img thumb3" />
+          <div class="photo-badge-sm" id="badge2">5 photos</div>
+        </div>
+        <div class="card-body">
+          <span class="card-emoji">💕</span>
+          <div class="card-title">Us</div>
+          <div class="card-desc">Portrays our memories</div>
+        </div>
+        <div class="card-arrow">→</div>
+      </div>
+
+    </div>
+  </div><!-- /#s-dashboard -->
+
+  <!-- ───────────────────────────────────────
+       SCREEN 3 · GALLERY VIEW
+  ─────────────────────────────────────── -->
+  <div id="s-gallery" class="screen right">
+
+    <!-- Top bar with back button -->
+    <div class="gal-bar">
+      <button class="back-btn" onclick="goBack()">← Back</button>
+      <div class="gal-bar-title" id="gal-title">Gallery</div>
+      <div class="gal-counter" id="gal-cnt">1 / 5</div>
+    </div>
+
+    <!-- HORIZONTAL SCROLL CONTAINER — images injected by JS -->
+    <div class="gal-track" id="gal-track"></div>
+
+    <!-- Progress dots — injected by JS -->
+    <div class="gal-dots" id="gal-dots"></div>
+
+    <div class="swipe-label">← swipe to explore →</div>
+
+  </div><!-- /#s-gallery -->
+
+</div><!-- /#app -->
+
+<!-- ══════════════════════════════════════════
+     FLOATING LOVE NOTE FAB BUTTON
+══════════════════════════════════════════ -->
+<div id="fab" onclick="openNote()" title="A secret note 💌" role="button" tabindex="0">💌</div>
+
+<!-- ══════════════════════════════════════════
+     FULLSCREEN IMAGE LIGHTBOX
+══════════════════════════════════════════ -->
+<div id="lightbox" onclick="closeLB()">
+  <button id="lb-close" onclick="closeLB(event)">✕</button>
+  <img id="lb-img" src="" alt="" onclick="event.stopPropagation()" />
+  <div id="lb-cap"></div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     LOVE NOTE MODAL
+══════════════════════════════════════════ -->
+<div id="love-modal" onclick="closeLoveModalIfBg(event)">
+  <div class="note-card">
+    <span class="note-icon">💌</span>
+    <div class="note-title">A Note For You</div>
+    <!-- Text is injected from CONFIG.loveNote below -->
+    <div class="note-body" id="note-body"></div>
+    <button class="note-close-btn" onclick="closeNote()">Close with Love 💕</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════════ -->
+<script>
+/* ╔══════════════════════════════════════════════════════════════╗
+   ║  ★ CONFIG — PERSONALIZE EVERYTHING HERE ★                  ║
+   ╚══════════════════════════════════════════════════════════════╝ */
+const CONFIG = {
+
+  /* ── When did you two get together?
+     Format: new Date(YEAR, MONTH - 1, DAY)
+     Month is 0-indexed: Jan=0, Feb=1, Mar=2 … Dec=11           */
+  startDate: new Date(2026, 0, 3),   // ← Change this! (Jan 14, 2023)
+
+  /* ── Secret love note that appears when she taps 💌
+     Use \n for new lines.                                        */
+  loveNote:
+    `"Every single day with you feels like a dream I never want to wake up from.\n\n` +
+    `You make everything brighter just by being you.\n\n` +
+    `I love you more than any word, photo, or website could ever say.\n\n` +
+    `You are my favorite person — always."`,
+
+  /* ── Rotating quotes on the dashboard                         */
+  quotes: [
+    "Every love story is beautiful, but ours is my favorite.",
+    "You are the first thought in my morning and the last in my night.",
+    "I fell in love with the way you fall asleep and wake up.",
+    "In a world full of people, my eyes will always search for you.",
+    "You are my today and all of my tomorrows.",
+    "Loving you is the easiest thing I've ever done.",
+    "With you, every ordinary moment becomes a memory I never want to lose."
+  ],
+
+  /* ── Gallery data
+     Each entry maps to one of the 3 dashboard cards.
+     Add or remove image objects as you like.
+     Replace src values with your own photo filenames.           */
+  galleries: [
+    {
+      title: "Meant for you ✍🏻",
+      images: [
+        { src: "mfu1.jpg", cap: "euphoriaa" },
+        { src: "mfu2.jpg", cap: "I'll be there for you" },
+        { src: "mfu3.jpg", cap: "i love you" },
+        { src: "poem.jpg", cap: "meant from heart" },
+        { src: "mfu5.jfif", cap: "eternal truth" },
+      ]
+    },
+    {
+      title: "You 🌸",
+      images: [
+        { src: "you1.jpg", cap: "most beautiful eyes in the universe" },
+        { src: "you2.jpg", cap: "golapiii" },
+        { src: "you3.jpg", cap: "ethereal" },
+        { src: "you4.jpg", cap: "Candid & perfect 📸" },
+        { src: "ww.png", cap: "model model 😍" },
+        { src: "you5.jpg", cap: "cutest photo 😝" },
+      ]
+    },
+    {
+      title: "Us 💕",
+      images: [
+        { src: "us11.jpg", cap: "This is my whole world 🥹" },
+        { src: "us22.jpg", cap: "core memory 😝" },
+        { src: "us33.jpg", cap: "So beautiful 💫" },
+        { src: "us44.jpg", cap: "Literally glowing 🌟" },
+        { src: "us55.jpg", cap: "My favorite person 💝" },
+        { src: "us66.jpg", cap: "love holding you 💝" },
+      ]
+    }
+  ]
+};
+
+/* ══════════════════════════════════════════
+   PLACEHOLDER IMAGE (shown while photos load
+   or when a file is missing during setup)
+══════════════════════════════════════════ */
+const PLACEHOLDER = (() => {
+  const c = document.createElement('canvas');
+  c.width = 420; c.height = 300;
+  const x = c.getContext('2d');
+  const g = x.createLinearGradient(0, 0, 420, 300);
+  g.addColorStop(0,   '#ffd6e0');
+  g.addColorStop(0.5, '#ffb3c6');
+  g.addColorStop(1,   '#ff85a1');
+  x.fillStyle = g;
+  x.fillRect(0, 0, 420, 300);
+  x.font = '72px serif';
+  x.textAlign = 'center';
+  x.fillStyle = 'rgba(255,255,255,0.50)';
+  x.fillText('📸', 210, 168);
+  x.font = '500 13px Poppins, sans-serif';
+  x.fillStyle = 'rgba(255,255,255,0.72)';
+  x.fillText('Add your photo here', 210, 214);
+  return c.toDataURL();
+})();
+
+/* Apply placeholder fallback to all images */
+function applyPlaceholder(img) {
+  img.onerror = function () {
+    this.src = PLACEHOLDER;
+    this.onerror = null;
+  };
+}
+document.querySelectorAll('img').forEach(applyPlaceholder);
+
+/* Also update photo-count badges on dashboard from CONFIG */
+CONFIG.galleries.forEach((g, i) => {
+  const el = document.getElementById('badge' + i);
+  if (el) el.textContent = `${g.images.length} photo${g.images.length !== 1 ? 's' : ''}`;
+});
+
+/* ══════════════════════════════════════════
+   SCREEN NAVIGATION
+══════════════════════════════════════════ */
+let curScreen = 'welcome';
+
+function goTo(id, dir) {
+  /* dir: 'fwd' slides old screen left, new comes from right
+          'back' slides old screen right, new comes from left */
+  document.querySelectorAll('.screen').forEach(s => {
+    if (s.id === 's-' + id) {
+      s.className = 'screen active';
+    } else if (s.classList.contains('active')) {
+      s.className = dir === 'fwd' ? 'screen left' : 'screen right';
+    } else {
+      s.className = dir === 'fwd' ? 'screen right' : 'screen left';
+    }
+  });
+  curScreen = id;
+}
+
+/* ══════════════════════════════════════════
+   SCREEN 1 — WELCOME  (click anywhere)
+══════════════════════════════════════════ */
+document.getElementById('s-welcome').addEventListener('click', function (e) {
+  /* Ripple at click position */
+  const sz = 90;
+  const r  = document.createElement('div');
+  r.className = 'ripple';
+  r.style.cssText = `left:${e.clientX - sz/2}px;top:${e.clientY - sz/2}px;width:${sz}px;height:${sz}px;`;
+  document.body.appendChild(r);
+  setTimeout(() => r.remove(), 680);
+
+  /* Transition to dashboard */
+  goTo('dashboard', 'fwd');
+  document.getElementById('fab').style.display = 'flex';
+  startQuotes();
+  launchConfetti();
+});
+
+/* ══════════════════════════════════════════
+   GALLERY — open a specific category
+══════════════════════════════════════════ */
+let activeGalIdx = 0;
+
+function openGallery(idx) {
+  activeGalIdx = idx;
+  const gal   = CONFIG.galleries[idx];
+  const track = document.getElementById('gal-track');
+  const dots  = document.getElementById('gal-dots');
+
+  /* Set bar title */
+  document.getElementById('gal-title').textContent = gal.title;
+
+  /* Build image tiles */
+  track.innerHTML = '';
+  gal.images.forEach((imgData) => {
+    const wrap = document.createElement('div');
+    wrap.className = 'gal-item';
+
+    const img = document.createElement('img');
+    img.src = imgData.src;
+    img.alt = imgData.cap;
+    applyPlaceholder(img);
+    img.loading = 'lazy';
+    img.onclick = () => openLB(imgData.src, imgData.cap);
+
+    const cap = document.createElement('div');
+    cap.className = 'gal-item-cap';
+    cap.textContent = imgData.cap;
+
+    wrap.appendChild(img);
+    wrap.appendChild(cap);
+    track.appendChild(wrap);
+  });
+
+  /* Build scroll dots */
+  dots.innerHTML = '';
+  gal.images.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 0 ? ' on' : '');
+    d.onclick = () => scrollToImg(i);
+    dots.appendChild(d);
+  });
+
+  updateCounter(0, gal.images.length);
+  track.scrollLeft = 0;
+
+  /* Update dots & counter on scroll */
+  track.onscroll = () => {
+    const items       = Array.from(track.children);
+    const midpoint    = track.scrollLeft + track.clientWidth / 2;
+    let   closestIdx  = 0;
+    let   closestDist = Infinity;
+
+    items.forEach((el, i) => {
+      const dist = Math.abs((el.offsetLeft + el.offsetWidth / 2) - midpoint);
+      if (dist < closestDist) { closestDist = dist; closestIdx = i; }
+    });
+
+    updateCounter(closestIdx, items.length);
+    document.querySelectorAll('.dot').forEach((d, i) =>
+      d.className = 'dot' + (i === closestIdx ? ' on' : '')
+    );
+  };
+
+  goTo('gallery', 'fwd');
+}
+
+function scrollToImg(idx) {
+  const track = document.getElementById('gal-track');
+  const item  = track.children[idx];
+  if (item) item.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+}
+
+function updateCounter(cur, total) {
+  document.getElementById('gal-cnt').textContent = `${cur + 1} / ${total}`;
+}
+
+function goBack() {
+  goTo('dashboard', 'back');
+}
+
+/* ══════════════════════════════════════════
+   LIGHTBOX — tap an image to zoom
+══════════════════════════════════════════ */
+function openLB(src, cap) {
+  document.getElementById('lb-img').src = src;
+  document.getElementById('lb-cap').textContent = cap;
+  document.getElementById('lightbox').classList.add('open');
+}
+
+function closeLB(e) {
+  /* If called from the ✕ button, stop propagation so the div doesn't re-fire */
+  if (e) e.stopPropagation();
+  document.getElementById('lightbox').classList.remove('open');
+}
+
+/* ══════════════════════════════════════════
+   LOVE NOTE MODAL
+══════════════════════════════════════════ */
+document.getElementById('note-body').textContent = CONFIG.loveNote;
+
+function openNote() {
+  document.getElementById('love-modal').classList.add('open');
+}
+
+function closeNote() {
+  document.getElementById('love-modal').classList.remove('open');
+}
+
+function closeLoveModalIfBg(e) {
+  /* Only close when clicking the dark overlay, not the card itself */
+  if (e.target === document.getElementById('love-modal')) closeNote();
+}
+
+/* FAB keyboard support */
+document.getElementById('fab').addEventListener('keydown', e => {
+  if (e.key === 'Enter' || e.key === ' ') openNote();
+});
+
+/* ══════════════════════════════════════════
+   LIVE LOVE COUNTER (updates every second)
+══════════════════════════════════════════ */
+function tick() {
+  const diff = Date.now() - CONFIG.startDate.getTime();
+  if (diff < 0) {
+    document.getElementById('counter-val').textContent = 'counting down… 💕';
+    return;
+  }
+  const d = Math.floor(diff / 86400000);
+  const h = Math.floor((diff % 86400000) / 3600000);
+  const m = Math.floor((diff % 3600000)  / 60000);
+  const s = Math.floor((diff % 60000)    / 1000);
+  document.getElementById('counter-val').textContent =
+    `${d}d  ${h}h  ${m}m  ${s}s 💕`;
+}
+tick();
+setInterval(tick, 1000);
+
+/* ══════════════════════════════════════════
+   ROTATING LOVE QUOTES (dashboard)
+══════════════════════════════════════════ */
+let qIdx = 0, qTimer = null;
+
+function startQuotes() {
+  if (qTimer) return;
+  qTimer = setInterval(() => {
+    const el = document.getElementById('quote-el');
+    el.style.opacity = '0';
+    setTimeout(() => {
+      qIdx = (qIdx + 1) % CONFIG.quotes.length;
+      el.textContent = `"${CONFIG.quotes[qIdx]}"`;
+      el.style.opacity = '1';
+    }, 480);
+  }, 4800);
+}
+
+/* ══════════════════════════════════════════
+   CANVAS BACKGROUND — Floating Hearts & Stars
+══════════════════════════════════════════ */
+const cvs = document.getElementById('bg-canvas');
+const ctx = cvs.getContext('2d');
+let particles = [];
+
+function resizeCvs() {
+  cvs.width  = window.innerWidth;
+  cvs.height = window.innerHeight;
+}
+
+class Particle {
+  constructor(spreadY) { this.init(spreadY); }
+
+  init(startY) {
+    this.x     = Math.random() * cvs.width;
+    this.y     = (startY !== undefined) ? startY : cvs.height + 20;
+    this.size  = Math.random() * 16 + 6;
+    this.vy    = Math.random() * 1.1 + 0.4;
+    this.vx    = (Math.random() - 0.5) * 0.5;
+    this.alpha = Math.random() * 0.32 + 0.08;
+    this.rot   = Math.random() * Math.PI * 2;
+    this.drot  = (Math.random() - 0.5) * 0.024;
+    this.kind  = Math.random() < 0.70 ? 'heart' : 'star';
+    /* Stable pastel rose-pink colour per particle */
+    const h    = Math.random() * 32 + 328;      /* 328–360 pinkish hue */
+    const l    = Math.random() * 14 + 68;       /* 68–82% lightness    */
+    this.color = `hsl(${h}, 78%, ${l}%)`;
+  }
+
+  step() {
+    this.y   -= this.vy;
+    this.x   += this.vx;
+    this.rot += this.drot;
+    if (this.y < -28) this.init();            /* recycle when off-screen */
+  }
+
+  draw() {
+    ctx.save();
+    ctx.translate(this.x, this.y);
+    ctx.rotate(this.rot);
+    ctx.globalAlpha = this.alpha;
+    ctx.fillStyle   = this.color;
+    this.kind === 'heart' ? drawHeart(ctx, this.size) : drawStar(ctx, this.size * 0.58, 5);
+    ctx.restore();
+  }
+}
+
+/* Draw a heart shape centered at (0,0) with given "radius" s */
+function drawHeart(c, s) {
+  c.beginPath();
+  c.moveTo(0, -s * 0.26);
+  c.bezierCurveTo( s * 0.52, -s,       s,   -s * 0.22,  s * 0.52,  s * 0.34);
+  c.bezierCurveTo( s * 0.22,  s * 0.72, 0,   s,          0,          s);
+  c.bezierCurveTo( 0,          s,      -s * 0.22, s * 0.72, -s * 0.52, s * 0.34);
+  c.bezierCurveTo(-s,         -s * 0.22, -s * 0.52, -s,       0,         -s * 0.26);
+  c.fill();
+}
+
+/* Draw a 5-point star centered at (0,0) */
+function drawStar(c, r, pts) {
+  const inner = r * 0.42;
+  c.beginPath();
+  for (let i = 0; i < pts * 2; i++) {
+    const ang = (i * Math.PI / pts) - Math.PI / 2;
+    const rad = (i % 2 === 0) ? r : inner;
+    if (i === 0) c.moveTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+    else         c.lineTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+  }
+  c.closePath();
+  c.fill();
+}
+
+function initParticles() {
+  /* Spread particles across the full canvas height on first load */
+  particles = Array.from({ length: 30 }, () =>
+    new Particle(Math.random() * cvs.height)
+  );
+}
+
+function loop() {
+  ctx.clearRect(0, 0, cvs.width, cvs.height);
+  particles.forEach(p => { p.step(); p.draw(); });
+  requestAnimationFrame(loop);
+}
+
+resizeCvs();
+initParticles();
+loop();
+window.addEventListener('resize', () => { resizeCvs(); initParticles(); });
+
+/* ══════════════════════════════════════════
+   SPARKLE CURSOR TRAIL
+══════════════════════════════════════════ */
+const SPARKS = ['✨', '💫', '⭐', '💕', '🌸', '💖', '🌟', '✿', '·', '°'];
+let lastSpark = 0;
+
+function spawnSpark(x, y) {
+  const el = document.createElement('div');
+  el.className = 'sp';
+  el.textContent = SPARKS[Math.floor(Math.random() * SPARKS.length)];
+  el.style.cssText =
+    `left:${x - 9}px;top:${y - 9}px;` +
+    `font-size:${Math.random() * 0.7 + 0.55}rem;` +
+    `--dx:${(Math.random() - 0.5) * 54}px;` +
+    `--dy:${-Math.random() * 52 - 14}px;`;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 740);
+}
+
+document.addEventListener('mousemove', e => {
+  if (Date.now() - lastSpark < 75) return;
+  if (Math.random() > 0.58) { spawnSpark(e.clientX, e.clientY); lastSpark = Date.now(); }
+});
+
+document.addEventListener('touchmove', e => {
+  if (Date.now() - lastSpark < 95) return;
+  const t = e.touches[0];
+  if (Math.random() > 0.44) { spawnSpark(t.clientX, t.clientY); lastSpark = Date.now(); }
+}, { passive: true });
+
+/* ══════════════════════════════════════════
+   CONFETTI BURST (on entering dashboard)
+══════════════════════════════════════════ */
+const CONF_COLORS = [
+  '#ff85a1', '#ffb3c6', '#ffd6e0', '#e8739a',
+  '#ffffff',  '#c94f78', '#ffe066', '#a8e6cf', '#b8c5ff'
+];
+
+function launchConfetti() {
+  for (let i = 0; i < 95; i++) {
+    setTimeout(() => {
+      const el = document.createElement('div');
+      el.className = 'conf-bit';
+      const dur = (Math.random() * 2.2 + 2.0).toFixed(2);
+      el.style.cssText =
+        `left:${Math.random() * 100}vw;` +
+        `width:${Math.random() * 9 + 5}px;` +
+        `height:${Math.random() * 9 + 5}px;` +
+        `background:${CONF_COLORS[Math.floor(Math.random() * CONF_COLORS.length)]};` +
+        `border-radius:${Math.random() > 0.5 ? '50%' : '2px'};` +
+        `animation-duration:${dur}s;` +
+        `animation-delay:${(Math.random() * 0.55).toFixed(2)}s;`;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), (parseFloat(dur) + 0.9) * 1000);
+    }, Math.random() * 420);
+  }
+}
+
+/* ══════════════════════════════════════════
+   SWIPE GESTURE (mobile — between screens)
+══════════════════════════════════════════ */
+let swipeStartX = 0;
+
+document.addEventListener('touchstart', e => {
+  swipeStartX = e.touches[0].clientX;
+}, { passive: true });
+
+document.addEventListener('touchend', e => {
+  const dx = swipeStartX - e.changedTouches[0].clientX;
+  if (Math.abs(dx) < 68) return;               /* ignore tiny swipes */
+
+  if (dx > 0 && curScreen === 'welcome') {
+    /* Swipe LEFT → go to dashboard */
+    document.getElementById('s-welcome').click();
+  }
+  if (dx < 0 && curScreen === 'gallery') {
+    /* Swipe RIGHT → go back to dashboard */
+    goBack();
+  }
+}, { passive: true });
+
+/* ══════════════════════════════════════════
+   KEYBOARD SHORTCUTS (desktop)
+══════════════════════════════════════════ */
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' && curScreen === 'welcome')
+    document.getElementById('s-welcome').click();
+  if (e.key === 'Escape') {
+    closeLB();
+    closeNote();
+    if (curScreen === 'gallery') goBack();
+  }
+});
+
+/* Keyboard click on mem-cards */
+document.querySelectorAll('.mem-card').forEach((card, i) => {
+  card.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') openGallery(i);
+  });
+});
+
+/* ══════════════════════════════════════════
+   LOADING SCREEN — dismiss after fonts load
+══════════════════════════════════════════ */
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const ls = document.getElementById('loading');
+    ls.classList.add('out');
+    setTimeout(() => ls.remove(), 780);
+  }, 1100);
+});
+
+/* ══════════════════════════════════════════
+   EASTER EGG 🥚
+   Tap the heart badge on the welcome photo
+   5 times for a tiny surprise ✨
+══════════════════════════════════════════ */
+let eggTaps = 0;
+
+document.querySelector('.photo-badge').addEventListener('click', e => {
+  e.stopPropagation();        /* don't advance the screen */
+  eggTaps++;
+  if (eggTaps >= 5) {
+    eggTaps = 0;
+    launchConfetti();          /* mini confetti burst      */
+    /* Quick sparkle shower */
+    for (let i = 0; i < 18; i++) {
+      setTimeout(() => spawnSpark(
+        Math.random() * window.innerWidth,
+        Math.random() * window.innerHeight * 0.6
+      ), i * 60);
+    }
+  }
+});
+</script>
+</body>
+</html>
